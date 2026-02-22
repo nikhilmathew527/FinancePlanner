@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Income Planner</title>
+  <style>
+    :root{
+      --bg: #0b1020;
+      --panel: rgba(255,255,255,.06);
+      --panel2: rgba(255,255,255,.08);
+      --border: rgba(255,255,255,.12);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.68);
+      --muted2: rgba(255,255,255,.55);
+      --accent: #7c3aed; /* violet */
+      --accent2: #22c55e; /* green */
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 16px 60px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body{
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 800px at 20% 10%, rgba(124,58,237,.25), transparent 60%),
+        radial-gradient(900px 700px at 90% 30%, rgba(34,197,94,.18), transparent 55%),
+        radial-gradient(800px 600px at 30% 90%, rgba(59,130,246,.16), transparent 60%),
+        var(--bg);
+    }
+
+    .container{
+      max-width: 1120px;
+      margin: 28px auto;
+      padding: 0 16px 40px;
+    }
+
+    .topbar{
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.05));
+      border-radius: calc(var(--radius) + 6px);
+      box-shadow: var(--shadow);
+      padding: 18px 18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 14px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap: 12px;
+      min-width: 240px;
+    }
+    .logo{
+      width: 42px; height: 42px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.28), rgba(255,255,255,.06)),
+                  linear-gradient(135deg, rgba(124,58,237,.8), rgba(34,197,94,.55));
+      border: 1px solid rgba(255,255,255,.18);
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+    .title h1{
+      font-size: 18px;
+      margin: 0;
+      letter-spacing: .2px;
+      line-height: 1.1;
+    }
+    .title p{
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .badges{
+      display:flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content:flex-end;
+    }
+    .badge{
+      font-size: 12px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.05);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    .layout{
+      margin-top: 16px;
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 14px;
+      align-items:start;
+    }
+
+    .card{
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.05));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card-header{
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+    }
+    .card-header h3{
+      margin: 0;
+      font-size: 14px;
+      letter-spacing: .4px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.86);
+    }
+    .card-body{ padding: 16px; }
+
+    .grid2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 980px){
+      .layout{ grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px){
+      .grid2{ grid-template-columns: 1fr; }
+      .brand{ min-width: 0; }
+    }
+
+    label{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap: 6px;
+    }
+
+    input, select{
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(10,14,28,.55);
+      color: var(--text);
+      padding: 11px 12px;
+      outline: none;
+      transition: border .15s ease, transform .08s ease, box-shadow .15s ease;
+    }
+    input:focus, select:focus{
+      border-color: rgba(124,58,237,.55);
+      box-shadow: 0 0 0 4px rgba(124,58,237,.18);
+    }
+    input:hover, select:hover{
+      border-color: rgba(255,255,255,.22);
+    }
+
+    .divider{
+      height: 1px;
+      background: rgba(255,255,255,.12);
+      margin: 14px 0;
+    }
+
+    .btnrow{
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button{
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.08);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 14px;
+      cursor:pointer;
+      transition: transform .08s ease, background .15s ease, border .15s ease;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    button:hover{
+      background: rgba(255,255,255,.12);
+      border-color: rgba(255,255,255,.28);
+      transform: translateY(-1px);
+    }
+    button:active{ transform: translateY(0px); }
+
+    .primary{
+      background: linear-gradient(135deg, rgba(124,58,237,.95), rgba(34,197,94,.65));
+      border-color: rgba(255,255,255,.18);
+    }
+    .primary:hover{
+      background: linear-gradient(135deg, rgba(124,58,237,1), rgba(34,197,94,.8));
+    }
+
+    .secondary{
+      background: rgba(255,255,255,.06);
+    }
+
+
+    .purchase-card{
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.05);
+  border-radius: 16px;
+  padding: 12px;
+  margin-top: 10px;
+}
+.purchase-card .gridBuy{
+  display:grid;
+  grid-template-columns: 1.4fr 1fr .8fr auto;
+  gap: 10px;
+  align-items:end;
+}
+@media (max-width: 720px){
+  .purchase-card .gridBuy{ grid-template-columns: 1fr 1fr; }
+  .purchase-card .gridBuy .removeWrap{ grid-column: span 2; }
+}
+
+    .goal-card{
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.05);
+      border-radius: 16px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .goal-card .gridGoal{
+      display:grid;
+      grid-template-columns: 1.2fr 1fr 1fr auto;
+      gap: 10px;
+      align-items:end;
+    }
+    @media (max-width: 720px){
+      .goal-card .gridGoal{ grid-template-columns: 1fr 1fr; }
+      .goal-card .gridGoal .removeWrap{ grid-column: span 2; }
+    }
+
+    .status{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .alert{
+      margin-top: 10px;
+      border: 1px solid rgba(239,68,68,.35);
+      background: rgba(239,68,68,.12);
+      color: rgba(255,255,255,.88);
+      border-radius: 16px;
+      padding: 10px 12px;
+    }
+    .alert strong{ color: rgba(255,255,255,.95); }
+
+    .tableWrap{
+      margin-top: 10px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      border-radius: 16px;
+      overflow:auto;
+      max-height: 420px;
+    }
+    table{
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      min-width: 980px;
+      font-size: 12.5px;
+    }
+    thead th{
+      position: sticky;
+      top: 0;
+      background: rgba(10,14,28,.92);
+      color: rgba(255,255,255,.80);
+      text-transform: uppercase;
+      letter-spacing: .4px;
+      font-size: 11px;
+      padding: 10px 10px;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+      white-space: nowrap;
+    }
+    tbody td{
+      padding: 10px 10px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      white-space: nowrap;
+      color: rgba(255,255,255,.86);
+    }
+    tbody tr:nth-child(odd){
+      background: rgba(255,255,255,.02);
+    }
+    .note{
+      color: var(--muted2);
+      font-size: 12px;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    pre{
+      margin-top: 12px;
+      background: rgba(10,14,28,.7);
+      border: 1px solid rgba(255,255,255,.12);
+      color: rgba(255,255,255,.92);
+      padding: 12px;
+      border-radius: 16px;
+      overflow:auto;
+      white-space: pre-wrap;
+      line-height: 1.5;
+      font-size: 13px;
+    }
+    .tiny{
+      font-size: 11px;
+      color: var(--muted2);
+    }
+
+
+    .habit-card{
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.05);
+  border-radius: 16px;
+  padding: 12px;
+  margin-top: 10px;
+}
+.habit-card .gridHabit{
+  display:grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr auto;
+  gap: 10px;
+  align-items:end;
+}
+@media (max-width: 900px){
+  .habit-card .gridHabit{ grid-template-columns: 1fr 1fr; }
+  .habit-card .gridHabit .removeWrap{ grid-column: span 2; }
+}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div class="title">
+          <h1>Income Planner</h1>
+          <p>Goals → allocation → year-wise projection with net worth.</p>
+        </div>
+      </div>
+
+      <div class="badges">
+        <span class="badge">Prototype</span>
+        <span class="badge">Shares / Bonds / Gold</span>
+        <span class="badge">Year-wise Table</span>
+      </div>
+    </div>
+
+    <div class="layout">
+
+      <!-- Inputs -->
+      <div class="card">
+        <div class="card-header">
+          <h3>Inputs</h3>
+          <span class="tiny">All values are assumed monthly unless specified</span>
+        </div>
+        <div class="card-body">
+          <div class="grid2">
+            <div class="field">
+              <label>Monthly Income</label>
+              <input id="income" type="number" value="100000" min="0" step="1000" />
+            </div>
+
+            <div class="field">
+              <label>Income Growth (p.a. %)</label>
+              <input id="income_growth_pa" type="number" value="8" min="0" step="0.1" />
+            </div>
+
+            <div class="field">
+              <label>Age</label>
+              <input id="age" type="number" value="25" min="0" max="120" step="1" />
+            </div>
+
+            <div class="field">
+              <label>Starting Net Worth (optional)</label>
+              <input id="starting_networth" type="number" value="0" min="0" step="1000" />
+            </div>
+
+            <div class="field">
+              <label>Projection Years (optional)</label>
+              <input id="projection_years" type="number" placeholder="auto (max goal years)" min="1" max="60" step="1" />
+            </div>
+
+            <div class="field">
+              <label>Expense % of post-tax income</label>
+              <input id="expense_pct" type="number" value="50" min="0" max="95" step="1" />
+            </div>
+
+            <div class="field">
+              <label>Taxes % of income</label>
+              <input id="tax_pct" type="number" value="15" min="0" max="60" step="1" />
+            </div>
+
+            <div class="field">
+              <label>Risk Tolerance (0–100)</label>
+              <input id="risk_tolerance" type="number" value="60" min="0" max="100" step="1" />
+            </div>
+
+            <div class="field">
+              <label>Lifestyle</label>
+              <select id="lifestyle">
+                <option value="happy">Happy (spend-biased)</option>
+                <option value="balanced" selected>Balanced</option>
+                <option value="saver">Saver (save-biased)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+            <div>
+              <div style="font-weight:800; letter-spacing:.3px;">Goals</div>
+              <div class="tiny">Add goals with target amount and time horizon.</div>
+            </div>
+            <div class="btnrow">
+              <button class="secondary" onclick="addGoal('Car')">+ Car</button>
+              <button class="secondary" onclick="addGoal('House')">+ House</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+            <div>
+              <div style="font-weight:800; letter-spacing:.3px;">One-time Purchases</div>
+              <div class="tiny">Add purchases that happen once (e.g., iPhone, vacation). Year is from now (Year 1 = this year).</div>
+            </div>
+            <div class="btnrow">
+              <button class="secondary" onclick="addPurchase()">+ Add Purchase</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <div>
+            <div style="font-weight:800; letter-spacing:.3px;">Daily Habits</div>
+            <div class="tiny">Example: cigarettes, coffee. We’ll show net worth difference if you stop these habits.</div>
+          </div>
+          <div class="btnrow">
+            <button class="secondary" onclick="addHabit()">+ Add Habit</button>
+          </div>
+        </div>
+
+        <div id="habits"></div>
+
+          <div id="purchases"></div>
+
+
+          <div id="goals"></div>
+
+          <div class="divider"></div>
+
+          <div class="btnrow">
+            <button class="primary" onclick="generatePlan()">Generate Plan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Output -->
+      <div class="card">
+        <div class="card-header">
+          <h3>Output</h3>
+          <div class="status">
+            <span id="status">Waiting for input…</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="flags"></div>
+          <div id="yearlyTable"></div>
+
+          <pre id="output">{}</pre>
+          <div class="note">
+            Net worth = (Shares + Bonds + Gold) after applying assumed yearly returns, plus new investments.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+  const goalsDiv = document.getElementById('goals');
+
+  function goalRowTemplate(name='Car', amount=500000, years=3) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'goal-card';
+    wrapper.innerHTML = `
+      <div class="gridGoal">
+        <div class="field">
+          <label>Goal Name</label>
+          <input class="g_name" type="text" value="${name}" />
+        </div>
+
+        <div class="field">
+          <label>Target Amount</label>
+          <input class="g_amount" type="number" min="0" step="1000" value="${amount}" />
+        </div>
+
+        <div class="field">
+          <label>Target Years</label>
+          <input class="g_years" type="number" min="0" step="0.5" value="${years}" />
+        </div>
+
+        <div class="removeWrap" style="display:flex; justify-content:flex-end;">
+          <button class="secondary" onclick="this.closest('.goal-card').remove()">Remove</button>
+        </div>
+      </div>
+    `;
+    return wrapper;
+  }
+
+  function addGoal(type) {
+    if (type === 'Car') goalsDiv.appendChild(goalRowTemplate('Car', 500000, 3));
+    else goalsDiv.appendChild(goalRowTemplate('House', 3000000, 10));
+  }
+
+  // Defaults
+  addGoal('Car');
+  addGoal('House');
+
+
+  const purchasesDiv = document.getElementById('purchases');
+
+function purchaseRowTemplate(name='iPhone', amount=80000, year=1) {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'purchase-card buy-row';
+  wrapper.innerHTML = `
+    <div class="gridBuy">
+      <div class="field">
+        <label>Purchase Name</label>
+        <input class="b_name" type="text" value="${name}" />
+      </div>
+
+      <div class="field">
+        <label>Amount</label>
+        <input class="b_amount" type="number" min="0" step="1000" value="${amount}" />
+      </div>
+
+      <div class="field">
+        <label>Year (from now)</label>
+        <input class="b_year" type="number" min="1" step="1" value="${year}" />
+      </div>
+
+      <div class="removeWrap" style="display:flex; justify-content:flex-end;">
+        <button class="secondary" onclick="this.closest('.buy-row').remove()">Remove</button>
+      </div>
+    </div>
+  `;
+  return wrapper;
+}
+
+function addPurchase() {
+  purchasesDiv.appendChild(purchaseRowTemplate('One-time purchase', 20000, 1));
+}
+
+
+  function collectPayload() {
+    const goals = [...goalsDiv.querySelectorAll('.goal-card')].map(card => ({
+      name: card.querySelector('.g_name').value.trim(),
+      target_amount: Number(card.querySelector('.g_amount').value || 0),
+      target_years: Number(card.querySelector('.g_years').value || 0),
+    })).filter(g => g.name);
+
+    const one_time_purchases = [...purchasesDiv.querySelectorAll('.buy-row')].map(row => ({
+  name: row.querySelector('.b_name').value.trim(),
+  amount: Number(row.querySelector('.b_amount').value || 0),
+  year: Number(row.querySelector('.b_year').value || 1),
+})).filter(p => p.name && p.amount > 0 && p.year >= 1);
+
+const daily_habits = [...habitsDiv.querySelectorAll('.habit-row')].map(row => ({
+  name: row.querySelector('.h_name').value.trim(),
+  cost_per_day: Number(row.querySelector('.h_perday').value || 0),
+  days_per_week: Number(row.querySelector('.h_daysweek').value || 7),
+  start_year: Number(row.querySelector('.h_start').value || 1),
+  end_year: Number(row.querySelector('.h_end').value || 60),
+})).filter(h =>
+  h.name && h.cost_per_day > 0 && h.days_per_week >= 1 && h.days_per_week <= 7 && h.start_year >= 1 && h.end_year >= h.start_year
+);
+
+    return {
+      age: Number(document.getElementById('age').value || 0),
+      projection_years: document.getElementById('projection_years').value
+        ? Number(document.getElementById('projection_years').value)
+        : null,
+      starting_networth: Number(document.getElementById('starting_networth').value || 0),
+      income: Number(document.getElementById('income').value || 0),
+      income_growth_pa: Number(document.getElementById('income_growth_pa').value || 0),
+      expense_pct: Number(document.getElementById('expense_pct').value || 0),
+      tax_pct: Number(document.getElementById('tax_pct').value || 0),
+      risk_tolerance: Number(document.getElementById('risk_tolerance').value || 50),
+      lifestyle: document.getElementById('lifestyle').value,
+      goals,
+      one_time_purchases,
+      daily_habits
+    };
+  }
+
+
+  const habitsDiv = document.getElementById('habits');
+
+function habitRowTemplate(name='Coffee', costPerDay=80, daysPerWeek=7, startYear=1, endYear=10) {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'habit-card habit-row';
+  wrapper.innerHTML = `
+    <div class="gridHabit">
+      <div class="field">
+        <label>Habit</label>
+        <input class="h_name" type="text" value="${name}" />
+      </div>
+
+      <div class="field">
+        <label>₹ / day</label>
+        <input class="h_perday" type="number" min="0" step="1" value="${costPerDay}" />
+      </div>
+
+      <div class="field">
+        <label>Days / week</label>
+        <input class="h_daysweek" type="number" min="1" max="7" step="1" value="${daysPerWeek}" />
+      </div>
+
+      <div class="field">
+        <label>Start Year</label>
+        <input class="h_start" type="number" min="1" step="1" value="${startYear}" />
+      </div>
+
+      <div class="field">
+        <label>End Year</label>
+        <input class="h_end" type="number" min="1" step="1" value="${endYear}" />
+      </div>
+
+      <div class="removeWrap" style="display:flex; justify-content:flex-end;">
+        <button class="secondary" onclick="this.closest('.habit-row').remove()">Remove</button>
+      </div>
+    </div>
+  `;
+  return wrapper;
+}
+
+function addHabit() {
+  habitsDiv.appendChild(habitRowTemplate('Habit', 50, 7, 1, 10));
+}
+
+// Optional default examples
+// habitsDiv.appendChild(habitRowTemplate('Cigarettes', 200, 7, 1, 10));
+// habitsDiv.appendChild(habitRowTemplate('Coffee', 80, 6, 1, 10));
+
+  function money(x){
+    return "₹" + Number(x || 0).toLocaleString(undefined, { maximumFractionDigits: 0 });
+  }
+
+  function renderYearlyTable(rows) {
+    if (!rows || !rows.length) {
+      document.getElementById("yearlyTable").innerHTML = "";
+      return;
+    }
+
+    const html = `
+      <div style="display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-top:6px;">
+        <div style="font-weight:800; letter-spacing:.3px;">Year-wise Projection</div>
+        <div class="tiny">Scroll horizontally if needed</div>
+      </div>
+
+      <div class="tableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Year</th>
+              <th>Age</th>
+              <th>Income</th>
+              <th>Tax</th>
+              <th>Post-tax</th>
+              <th>Expenses</th>
+              <th>Surplus</th>
+              <th>Goal SIP/yr</th>
+              <th>Investable</th>
+              <th>Invest SIP</th>
+              <th>Invest Bonds</th>
+              <th>Invest Gold</th>
+              <th>SIP %</th>
+              <th>Bonds %</th>
+              <th>Gold %</th>
+              <th>Net Worth</th>
+              <th>Habits Cost/yr</th>
+              <th>Net Worth (End)</th>
+              <th>Net Worth if Skip</th>
+              <th>Delta if Skip</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td>${r.year}</td>
+                <td>${r.age}</td>
+                <td>${money(r.annual_income)}</td>
+                <td>${money(r.annual_tax)}</td>
+                <td>${money(r.annual_post_tax)}</td>
+                <td>${money(r.annual_expenses)}</td>
+                <td>${money(r.annual_surplus)}</td>
+                <td>${money(r.annual_goal_contrib)}</td>
+                <td>${money(r.annual_investable_after_goals)}</td>
+                <td>${money(r.invest_shares)}</td>
+                <td>${money(r.invest_bonds)}</td>
+                <td>${money(r.invest_gold)}</td>
+                <td>${r.ret_shares_pct}%</td>
+                <td>${r.ret_bonds_pct}%</td>
+                <td>${r.ret_gold_pct}%</td>
+                <td>${money(r.networth)}</td>
+                <td>${money(r.habits_cost)}</td>
+                <td>${money(r.networth)}</td>
+                <td>${money(r.networth_if_skip)}</td>
+                <td>${money(r.networth_delta)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note">
+        Net worth compounds using assumed returns, then adds this year’s investments.
+      </div>
+    `;
+
+    document.getElementById("yearlyTable").innerHTML = html;
+  }
+
+  async function generatePlan() {
+    const payload = collectPayload();
+
+    document.getElementById('status').textContent = 'Calculating…';
+    document.getElementById('flags').innerHTML = '';
+    document.getElementById('yearlyTable').innerHTML = '';
+
+    const res = await fetch('/api/plan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+    const raw = data.raw_data || data;
+
+    document.getElementById('output').textContent = data.summary || JSON.stringify(raw, null, 2);
+
+    const rows = raw.yearly_projection?.rows || [];
+    renderYearlyTable(rows);
+
+    const flags = raw.flags || data.flags || {};
+    if (flags.has_shortfall) {
+      const actions = (flags.actions || []).map(x => `<li>${x}</li>`).join('');
+      document.getElementById('flags').innerHTML = `
+        <div class="alert">
+          <strong>⚠ Shortfall detected</strong>
+          <ul style="margin:8px 0 0; padding-left:18px;">${actions}</ul>
+        </div>
+      `;
+    }
+
+    document.getElementById('status').textContent = 'Done.';
+  }
+</script>
+
+</body>
+</html>
